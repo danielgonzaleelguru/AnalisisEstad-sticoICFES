@@ -1,0 +1,2 @@
+"0","tabla_tukey <- as.data.frame(resultado_tukey$grupo)"
+"0","print(tabla_tukey)"

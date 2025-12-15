@@ -1,0 +1,6 @@
+"0","post_hoc_gh$Diferencia <- ifelse("
+"0","  post_hoc_gh$p.adj < 0.05,    # Condición lógica"
+"0","  ""Hay diferencias significativas"",          # Valor si la condición es TRUE"
+"0","  ""No hay diferencias significativas ""          # Valor si la condición es FALSE"
+"0",")"
+"0","print(post_hoc_gh)"

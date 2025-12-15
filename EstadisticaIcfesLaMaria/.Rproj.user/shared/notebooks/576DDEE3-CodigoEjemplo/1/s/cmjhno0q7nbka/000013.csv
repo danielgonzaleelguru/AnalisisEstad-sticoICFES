@@ -1,0 +1,6 @@
+"0","tabla_tukey$Diferente <- ifelse("
+"0","  tabla_tukey$`p adj` <=0.05,    # Condición lógica"
+"0","  ""El primero es diferente"",          # Valor si la condición es TRUE"
+"0","  ""El segundo es diferente ""          # Valor si la condición es FALSE"
+"0",")"
+"0","print(tabla_tukey)"

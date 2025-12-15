@@ -1,0 +1,2 @@
+"0","tablaComparativa=tabla_tukey_df %>% select('p adj',Diferencia)"
+"0","print(tablaComparativa)"

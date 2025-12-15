@@ -1,0 +1,30 @@
+"0",""
+"0","ggplot(re_datos_combinados_icfes, aes(x = Area, y = Puntaje,fill = Area)) +"
+"0","  "
+"0","  # 1. Definir el tipo de gráfico como barra apilada"
+"0","  ggtitle(""Máximo puntajes obtenidos"")+"
+"0","  geom_bar(stat = ""identity"", position = ""stack"") + "
+"0","  "
+"0","  # 2. Separar el gráfico en facetas (paneles) por Cohorte"
+"0","  # Esto permite comparar directamente el desempeño en 2023 vs 2024"
+"0","  facet_wrap(~ Cohorte) + "
+"0","  "
+"0"," "
+"0","  "
+"0","  geom_text("
+"0","    aes(label = round(Puntaje,2)),"
+"0","    vjust = 2,"
+"0","    color = ""black"","
+"0","    size = 3.5"
+"0","  )  "
+"2","Error en grid.Call(C_textBounds, as.graphicsAnnot(x$label), x$x, x$y, : 
+  invalid input 'M�ximo puntajes obtenidos' in 'utf8towcs'
+"
+"2","G2;H2;Warningh in grepl(""^py_call_impl\\("", func) :
+  unable to translate '(function (x) 
+{
+    heightDetails(x)
+})(structure(list(label = ""M<e1>ximo puntajes obtenidos"", x = structure(0, unit = 0L, class = c(""simpleUnit"",  ...' to a wide stringg
+"
+"2","G2;H2;Warningh in grepl(""^py_call_impl\\("", func) : input string 1 is invalidg
+"

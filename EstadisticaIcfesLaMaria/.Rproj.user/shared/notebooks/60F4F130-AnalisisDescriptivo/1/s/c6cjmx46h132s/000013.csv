@@ -1,0 +1,3 @@
+"0","resumen2022=skim(n2022)"
+"0","df_resumen2022 <- as_tibble(resumen2022)"
+"0","print(df_resumen2022)"

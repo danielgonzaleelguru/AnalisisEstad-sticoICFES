@@ -1,0 +1,7 @@
+"0","doc2021 <- n2021 %>% mutate(Cohorte = ""2021"")"
+"0","doc2022<- n2022 %>% mutate(Cohorte = ""2022"")"
+"0","doc2023 <- n2023 %>% mutate(Cohorte = ""2023"")"
+"0","doc2024 <- n2024 %>% mutate(Cohorte = ""2024"")"
+"0",""
+"0","docinfes <- bind_rows(doc2021,doc2022,doc2023, doc2024)"
+"0","print(docinfes)"

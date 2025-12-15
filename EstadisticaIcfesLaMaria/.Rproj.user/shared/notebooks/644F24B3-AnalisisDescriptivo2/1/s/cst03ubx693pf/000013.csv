@@ -1,0 +1,2 @@
+"0","tablaComparativa_post_hoc_gh=post_hoc_gh %>% select(group1,group2,p.adj,Diferencia)"
+"0","print(tablaComparativa_post_hoc_gh)"

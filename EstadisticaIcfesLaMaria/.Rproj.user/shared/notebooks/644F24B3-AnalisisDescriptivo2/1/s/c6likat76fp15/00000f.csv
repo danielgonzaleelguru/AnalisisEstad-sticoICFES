@@ -1,0 +1,4 @@
+"0","resumen2024 = skim(n2024)"
+"0","df_resumen2024 <- as_tibble(resumen2024)"
+"0","nuevo_dataframe_2024 <- df_resumen2024 %>%select(skim_variable,numeric.mean,numeric.p0,numeric.p100)"
+"0","print(nuevo_dataframe_2024)"

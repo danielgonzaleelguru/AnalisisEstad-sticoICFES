@@ -1,0 +1,225 @@
+---
+title: "Análisis ICFES "
+author: "Daniel González"
+date: "2025-12-15"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(skimr)
+library(ggplot2)
+library(dplyr)
+library(tidyverse)
+library(rstatix)
+library(car)
+library(readxl)
+```
+
+# Carga de datos
+
+```{r}
+datos_excel_2021=read_excel("C://Users//User//OneDrive//La Maria//Analisis Icfes//2021.xls")
+n2021 <- datos_excel_2021[ , c("Lec", "Mat","Socia","Ingles","PG")]
+
+
+
+datos_excel_2022=read_excel("C://Users//User//OneDrive//La Maria//Analisis Icfes//2022.xls")
+n2022 <- datos_excel_2022[ , c("Lec", "Mat","Socia","Ingles","PG")]
+
+
+datos_excel_2023=read_excel("C://Users//User//OneDrive//La Maria//Analisis Icfes//2023.xls")
+n2023 <- datos_excel_2023[ , c("Lec", "Mat","Socia","Ingles","PG")]
+
+
+datos_excel_2024=read_excel("C://Users//User//OneDrive//La Maria//Analisis Icfes//2022.xls")
+n2024 <- datos_excel_2024[ , c("Lec", "Mat","Socia","Ingles","PG")]
+
+
+
+```
+
+## Combinar todos los dato en un solo dataframe
+
+```{r}
+doc2021 <- n2021 %>% mutate(Cohorte = "2021")
+doc2022<- n2022 %>% mutate(Cohorte = "2022")
+doc2023 <- n2023 %>% mutate(Cohorte = "2023")
+doc2024 <- n2024 %>% mutate(Cohorte = "2024")
+
+docinfes <- bind_rows(doc2021,doc2022,doc2023, doc2024)
+print(docinfes)
+```
+
+# **Estadísticas descriptiva de los puntajes del 2021**
+
+```{r}
+resumen2021=skim(n2021)
+df_resumen2021 <- as_tibble(resumen2021)
+nuevo_dataframe_2021 <- df_resumen2021 %>%select(skim_variable,numeric.mean,numeric.p0,numeric.p100)
+print(nuevo_dataframe_2021 )
+```
+
+# **Estadísticas descriptiva de los puntajes del 2022**
+
+```{r}
+resumen2022=skim(n2022)
+df_resumen2022 <- as_tibble(resumen2022)
+nuevo_dataframe_2022 <- df_resumen2022 %>%select(skim_variable,numeric.mean,numeric.p0,numeric.p100)
+print(nuevo_dataframe_2022 )
+```
+
+# **Estadísticas descriptiva de los puntajes del 2023**
+
+```{r}
+resumen2023=skim(n2023)
+df_resumen2023 <- as_tibble(resumen2023)
+nuevo_dataframe_2023 <- df_resumen2023 %>%select(skim_variable,numeric.mean,numeric.p0,numeric.p100)
+print(nuevo_dataframe_2023 )
+```
+
+# **Estadísticas descriptiva de los puntaje 2024**
+
+```{r}
+resumen2024 = skim(n2024)
+df_resumen2024 <- as_tibble(resumen2024)
+nuevo_dataframe_2024 <- df_resumen2024 %>%select(skim_variable,numeric.mean,numeric.p0,numeric.p100)
+print(nuevo_dataframe_2024)
+```
+
+# Promedios de puntajes ICFES
+
+```{r}
+df_2021 <- nuevo_dataframe_2021 %>% mutate(Cohorte = "2021")
+df_2022 <- nuevo_dataframe_2022 %>% mutate(Cohorte = "2022")
+df_2023 <- nuevo_dataframe_2023 %>% mutate(Cohorte = "2023")
+df_2024 <- nuevo_dataframe_2024 %>% mutate(Cohorte = "2024")
+
+
+datos_combinados_icfes <- bind_rows(df_2021,df_2022,df_2023, df_2024)
+
+re_datos_combinados_icfes <- datos_combinados_icfes %>%
+  rename(
+    Area = skim_variable,       # Nuevo Nombre = Nombre Antiguo
+    Puntaje = numeric.mean,             # Nuevo Nombre = Nombre Antiguo
+    
+  )
+
+print(re_datos_combinados_icfes)
+```
+
+## Gráfica de los promedios
+
+```{r}
+
+ggplot(re_datos_combinados_icfes, aes(x = Area, y = Puntaje,fill = Area)) +
+  
+  # 1. Definir el tipo de gráfico como barra apilada
+  geom_bar(stat = "identity", position = "stack") + 
+  ggtitle("Promedios de puntajes ICFES")+
+  # 2. Separar el gráfico en facetas (paneles) por Cohorte
+  # Esto permite comparar directamente el desempeño en 2023 vs 2024
+  facet_wrap(~ Cohorte) + 
+  
+   geom_text(
+    aes(label = round(Puntaje,2)),
+    vjust = 2,
+    color = "black",
+    size = 3.5
+  )  
+  
+  # 3. Personalización y etiquetas
+  labs(
+    title = "Comparación de Resultados ICFES por área evaluada",
+    subtitle = "",
+    x = "Área de Conocimiento",
+    y = "PUntaje de Estudiantes",
+    fill = "Area"
+  ) +
+  theme_minimal() +
+  # Usamos una paleta de colores para distinguir bien los resultados
+  scale_fill_brewer(palette = "Spectral")
+```
+
+# Análisis de varianza
+
+## Verificación de supuestos
+
+```{r}
+levene_test <- leveneTest(PG ~ Cohorte, data = docinfes)
+print(levene_test)
+if (0.9366 >0.05){
+  print("Se hay homogeneidad")
+}else{
+  print("No hay homogeneidad")
+}
+```
+
+## Aplicando al ANOVA de un factor. Existe homogeneidad de varianza
+
+```{r}
+modelo_anova <- aov(PG ~ Cohorte, data = docinfes)
+print(modelo_anova)
+```
+
+## Aplicando la prueba Post-Hoc. Identifica que grupos son diferentes.
+
+```{r}
+tabla_tukey=TukeyHSD(modelo_anova)
+print(tabla_tukey)
+
+tabla_tukey_df <- as.data.frame(tabla_tukey$Cohorte)
+
+tabla_tukey_df$Diferencia <- ifelse(
+  tabla_tukey_df$`p adj` <=0.05,    # Condición lógica
+  "El primero es diferente",          # Valor si la condición es TRUE
+  "El segundo es diferente "          # Valor si la condición es FALSE
+)
+print(tabla_tukey_df)
+tablaComparativa=tabla_tukey_df %>% select('p adj',Diferencia)
+print(tablaComparativa)
+```
+
+## Aplicando la prueba de Welch.
+
+En caso de que no exista homogeneidad en las varianzas se debe usar la ANOVA de Welch.
+
+```{r}
+# Fórmula: VariableDependiente ~ VariableIndependienteDeAgrupación
+welch_result <- oneway.test(PG ~ Cohorte,
+                            data = docinfes,
+                            var.equal = FALSE)
+
+# Mostrar los resultados
+print(welch_result)
+if (0.04025 <=0.05){
+  print("Si existe una diferencia estadísticamente significativa en los puntajes promedios de almenos uno de los grupos")
+}else{
+  print("No existe una diferencia estadísticamente significativa en los puntajes promedios de almenos uno de los grupos")
+}
+```
+
+## Aplicando la prueba Post-hoc a la ANOVA de Welch
+
+### Prueba Game-Howell
+
+```{r}
+# Aplicar la prueba de Games-Howell (automáticamente maneja la corrección de Welch)
+post_hoc_gh <- docinfes %>% games_howell_test(PG ~ Cohorte)
+
+# Mostrar los resultados del post-hoc
+print(post_hoc_gh)
+post_hoc_gh$Diferencia <- ifelse(
+  post_hoc_gh$p.adj < 0.05,    # Condición lógica
+  "Hay diferencias significativas",          # Valor si la condición es TRUE
+  "No hay diferencias significativas "          # Valor si la condición es FALSE
+)
+print(post_hoc_gh)
+tablaComparativa_post_hoc_gh=post_hoc_gh %>% select(group1,group2,p.adj,Diferencia)
+print(tablaComparativa_post_hoc_gh)
+```

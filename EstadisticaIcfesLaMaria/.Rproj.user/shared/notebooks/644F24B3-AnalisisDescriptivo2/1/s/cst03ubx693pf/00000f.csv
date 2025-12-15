@@ -1,0 +1,5 @@
+"0","# Aplicar la prueba de Games-Howell (automáticamente maneja la corrección de Welch)"
+"0","post_hoc_gh <- docinfes %>% games_howell_test(PG ~ Cohorte)"
+"0",""
+"0","# Mostrar los resultados del post-hoc"
+"0","print(post_hoc_gh)"

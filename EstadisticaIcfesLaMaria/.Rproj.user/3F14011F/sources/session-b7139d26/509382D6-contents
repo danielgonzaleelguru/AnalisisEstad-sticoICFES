@@ -1,0 +1,195 @@
+---
+title: "CodigoEjemplo"
+author: "Daniel Gonzalez"
+date: "2025-12-11"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+```{r}
+colores_manuales <- c("A" = "red", 
+                      "B" = "blue", 
+                      "C" = "green", 
+                      "D" = "orange", 
+                      "E" = "purple")
+
+```
+
+```{r}
+library(ggplot2)
+library(dplyr)
+# --- DATAFRAME 1: Ventas en la Ciudad A ---
+df_A <- data.frame(
+  Producto = c("Electrónica", "Ropa", "Libros", "Electrónica", "Ropa", "Libros"),
+  Trimestre = c("Q1", "Q1", "Q1", "Q2", "Q2", "Q2"),
+  Ventas = c(150, 80, 50, 200, 120, 60)
+)
+print(df_A)
+
+# --- DATAFRAME 2: Ventas en la Ciudad B ---
+df_B <- data.frame(
+  Producto = c("Electrónica", "Ropa", "Libros", "Electrónica", "Ropa", "Libros"),
+  Trimestre = c("Q1", "Q1", "Q1", "Q2", "Q2", "Q2"),
+  Ventas = c(100, 70, 40, 150, 90, 50)
+)
+# 1. Añadir la columna de identificación
+df_A <- df_A %>% mutate(Ciudad = "Ciudad A")
+df_B <- df_B %>% mutate(Ciudad = "Ciudad B")
+
+# 2. Combinar los DataFrames
+datos_combinados <- bind_rows(df_A, df_B)
+
+# Opcional: ver los datos combinados
+# print(datos_combinados)
+
+# Crear el gráfico de barras apiladas
+ggplot(datos_combinados, aes(x = Trimestre, y = Ventas, fill = Producto)) +
+  
+  # 1. Definir el tipo de gráfico como barra apilada
+  geom_bar(stat = "identity", position = "stack") + 
+  
+  # 2. Separar el gráfico en facetas (paneles) por Ciudad
+  facet_wrap(~ Ciudad) + 
+  
+  # 3. Personalización y etiquetas
+  labs(
+    title = "Ventas por Trimestre y Producto, comparando Ciudades",
+    x = "Trimestre",
+    y = "Total de Ventas",
+    fill = "Categoría de Producto"
+  ) +
+  theme_minimal() +
+  scale_fill_brewer(palette = "Set1")
+```
+
+## Anova de ejemplo:
+
+```{r}
+# Crear un data frame de ejemplo
+mis_datos <- data.frame(
+  grupo = factor(rep(c("A", "B", "C"), each = 10)),
+  puntaje = c(rnorm(10, mean = 25, sd = 5),
+              rnorm(10, mean = 30, sd = 5),
+              rnorm(10, mean = 22, sd = 5))
+)
+
+# Visualizar las primeras filas
+print(mis_datos)
+```
+
+```{r}
+modelo_anova <- aov(puntaje ~ grupo, data = mis_datos)
+summary(modelo_anova)
+```
+
+```{r}
+if(0.000471 <0.05){
+  print("Existe una diferencia significativa")
+} else{
+  print("No existe una diferencia significativa")
+}
+```
+
+## Prueba Post-Hoc
+
+```{r}
+resultado_tukey=TukeyHSD(modelo_anova)
+print(resultado_tukey)
+```
+
+```{r}
+tabla_tukey <- as.data.frame(resultado_tukey$grupo)
+print(tabla_tukey)
+str(tabla_tukey)
+
+if(0.0003702 <0.05){
+  print("Es menor")
+} else{
+  print("Es mayor")
+}
+```
+
+```{r}
+tabla_tukey$Diferente <- ifelse(
+  tabla_tukey$`p adj` <=0.05,    # Condición lógica
+  "El primero es diferente",          # Valor si la condición es TRUE
+  "El segundo es diferente "          # Valor si la condición es FALSE
+)
+print(tabla_tukey)
+```
+
+## Validez de la ANOVA
+
+```{r}
+shapiro.test(residuals(modelo_anova))
+if (0.3397<=0.05){
+  print("Existe homogeneidad de varianza")
+}else{
+  print("No Existe homogeneidad de varianza")
+}
+```
+
+### Normalidad en los residuos.
+
+```{r}
+shapiro.test(residuals(modelo_anova))
+if (0.3397<=0.05){
+  print("Existe normalidad en los residuos")
+}else{
+  print("No Existe homogeneidad de varianza")
+}
+```
+
+# Aplicándolo a las pruebas ICFES
+
+```{r}
+# 1. Crear data frame de ejemplo
+set.seed(42) # Para reproducibilidad
+
+datos_icfes <- data.frame(
+  # Simular 50 estudiantes por cohorte
+  cohorte = factor(rep(c("Cohorte_2023", "Cohorte_2024"), each = 50)),
+  # Simular puntajes ICFES (Asumiendo que 2024 tiene un promedio ligeramente superior)
+  puntaje_icfes = c(rnorm(50, mean = 250, sd = 30),
+                    rnorm(50, mean = 265, sd = 30))
+)
+
+# 2. Verificar la estructura de los datos
+str(datos_icfes)
+head(datos_icfes)
+```
+
+# Prueba de Levene
+
+```{r}
+library(car)
+
+levene_test <- leveneTest(puntaje_icfes ~ cohorte, data = datos_icfes)
+
+print(levene_test)
+```
